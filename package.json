@@ -15,8 +15,8 @@
     "ledger:verify": "node src/ledger/verify-private.mjs"
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "0.4.5",
-    "astro": "^7.4.7",
+    "@astrojs/markdown-satteri": "0.4.10",
+    "astro": "^7.4.13",
     "satori": "0.63.2",
     "sharp": "0.35.5"
   },
