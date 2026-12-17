@@ -9,6 +9,12 @@ import { DAPP, NAME } from "../data/site";
 const [readme] = await getCollection("home");
 const { Content } = await render(readme);
 const base = import.meta.env.BASE_URL;
+// The README's pictures are written `public/brand/...` (the README standard), which GitHub reads from the
+// repository's root. Astro serves `public/` at the base, so on this page those paths 404'd and the banner under
+// "Take the welcome tour" never showed (found Dec 17, 2026). They sit in raw HTML, which the Markdown plugins
+// never see, so the porch points them at the site's own copy here. Falls back to the plain render if the
+// rendered HTML is ever missing.
+const readmeHtml = readme.rendered?.html?.replace(/(src=")(?:\.\/)?public\//g, `$1${base.replace(/\/+$/, "")}/`);
 ---
 
 <Base
@@ -19,7 +25,7 @@ const base = import.meta.env.BASE_URL;
     <KeystoneArch seed="porch" width={220} />
     <p class="hint arr-hint">Press <kbd>/</kbd> to search every entry, explainer and page. New here? <a href="#welcome" data-arrival-open="guide">Take the welcome tour</a>.</p>
     <div class="prose readme">
-      <Content />
+      {readmeHtml ? <Fragment set:html={readmeHtml} /> : <Content />}
     </div>
     <div class="doors">
       <a class="door" href={`${base}/library/rfra-in-plain-words`}>
