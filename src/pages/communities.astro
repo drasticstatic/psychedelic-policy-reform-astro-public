@@ -32,15 +32,13 @@ type Community = {
   here?: boolean;
 };
 
-// Quotes: each community's own GitHub profile (its profile README, or for Psanctuary Church its
-// profile description), read 2026-10-27; the initiative's is its own motto. Pictures and their alt
-// text: each portal's og:image and og:image:alt, read the same day (curl, all 200, sizes checked).
-// Entheo Community (2026-12-17): its words are its GitHub organisation's description, read that day. Its GitHub
-// home has no portal yet, so its picture is for now the share image of its own website (its emblem, 1200 by
-// 1205, shown whole); when entheocommunity.github.io is live, the card takes that portal's social-card.jpg
-// like the others (handoff to the session that is building that home).
-const ENTHEO_EMBLEM =
-  "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQet_nxqkdRwBUTOOHyXqkURLPavP8QRqKaNxtqBz_AhoWq2I_CIp5Nl_IYXvxH--UwjT_Iz8k5s_hhqCBkVICj33Z0Ld8Y2CTE0NAiQOyoebIESQjAEjeAbqLk6Nl5KeQ70nP-mepKAvpD9BI8FzTaEVEDHB80933RTcN91tVVZggxTobPypzYcYal_9Nc=w1200";
+// Quotes: each community's own GitHub profile, read again on 2026-12-17: its profile README (Psanctuary Church's
+// is now the church's own words quoted in its profile README, which it did not have on 2026-10-27; Entheo
+// Community's is its GitHub organisation's description, the community's own first sentence, since its profile
+// README is written by the people who offer that home and not in the community's voice); the initiative's is its
+// own motto. Pictures and their alt text: each portal's og:image and og:image:alt, read the same day (curl, all 200,
+// sizes checked). Entheo Community's portal card (entheocommunity.github.io/social-card.jpg) replaced the share image
+// of its website on 2026-12-17.
 const FROM_PROFILE = "In its own words, from its GitHub profile";
 const COMMUNITIES: Community[] = [
   {
@@ -87,7 +85,7 @@ const COMMUNITIES: Community[] = [
     id: "psanctuarychurch",
     name: "Psanctuary Church",
     kind: "The church's official home on GitHub",
-    quote: "A space for community growth built on sincere practice & rooted in spiritual autonomy",
+    quote: "An inter-tradition church built on growing together with a sincere sacred mushroom practice rooted in spiritual autonomy",
     source: FROM_PROFILE,
     github: "https://github.com/psanctuarychurch",
     site: "https://www.psanctuary.org/",
@@ -101,7 +99,7 @@ const COMMUNITIES: Community[] = [
     source: FROM_PROFILE,
     github: "https://github.com/EntheoCommunity",
     site: "https://www.entheo.community/",
-    img: { src: ENTHEO_EMBLEM, w: 1200, h: 1205, alt: "Entheo Community's emblem, from its website: a green six-pointed star within a ring of lotus petals, on a wine-red disc.", emblem: true },
+    img: { src: "https://entheocommunity.github.io/social-card.jpg", w: 1200, h: 630, alt: "Entheo Community's mark, twelve green petals around a six-pointed star inside a red ring, beside the words 'Entheo Community', 'A home on GitHub, offered as a gift' and 'Its own home: entheo.community', on a pale mint ground." },
   },
   {
     id: "initiative",
@@ -152,7 +150,7 @@ const S = {
   path: "This initiative walks one path among several. It serves through sincere religious freedom, cultural history and community health, while others carry the decentralization, medical and lobbying efforts already underway. Every one of those efforts helps, and this path walks alongside them, not in competition with them.",
   review: "Translation in review",
   servesH: "Where Christopher W serves",
-  servesNote: "Five communities on six GitHub homes (Psanctuary has two), and this initiative itself. The pictures are each home's own share card; Entheo Community's comes from its website until its GitHub home opens.",
+  servesNote: "Five communities on six GitHub homes (Psanctuary has two), and this initiative itself. The pictures are each home's own share card.",
   github: "Open on GitHub",
   website: "Website",
   here: "You are here",
