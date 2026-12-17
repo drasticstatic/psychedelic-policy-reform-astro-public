@@ -21,6 +21,8 @@ has endorsed this initiative or speaks for it.
 
 ## ✅ Just landed
 
+- **Entheo Community on the Communities page** (Dec 17): a card in its own words, beside the others
+  Christopher W serves, and the AstroLog's front page shows its banner and icons again.
 - **Every community Christopher W serves, on one page**: the
   [Communities page](https://drasticstatic.github.io/psychedelic-policy-reform-astro-public/communities)
   has a card for each of the four healing communities' homes on GitHub (Psanctuary has two), and for

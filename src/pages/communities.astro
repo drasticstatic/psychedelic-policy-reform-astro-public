@@ -1,5 +1,6 @@
 ---
-// /communities: every community Christopher W serves (Christopher, 2026-10-27), and the Facebook groups
+// /communities: every community Christopher W serves (Christopher, 2026-10-27; Entheo Community joined the page on
+// 2026-12-17, as Christopher's public introduction of that day names it), and the Facebook groups
 // where people following this work gather. It's where the kit's Community link leads now (org.js
 // `community.href`), in place of the window that listed only the Facebook groups; everything that
 // window held is here, in the same words.
@@ -27,13 +28,19 @@ type Community = {
   source: string;
   github: string;
   site: string;
-  img: { src: string; w: number; h: number; alt: string };
+  img: { src: string; w: number; h: number; alt: string; emblem?: boolean };
   here?: boolean;
 };
 
 // Quotes: each community's own GitHub profile (its profile README, or for Psanctuary Church its
 // profile description), read 2026-10-27; the initiative's is its own motto. Pictures and their alt
 // text: each portal's og:image and og:image:alt, read the same day (curl, all 200, sizes checked).
+// Entheo Community (2026-12-17): its words are its GitHub organisation's description, read that day. Its GitHub
+// home has no portal yet, so its picture is for now the share image of its own website (its emblem, 1200 by
+// 1205, shown whole); when entheocommunity.github.io is live, the card takes that portal's social-card.jpg
+// like the others (handoff to the session that is building that home).
+const ENTHEO_EMBLEM =
+  "https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQet_nxqkdRwBUTOOHyXqkURLPavP8QRqKaNxtqBz_AhoWq2I_CIp5Nl_IYXvxH--UwjT_Iz8k5s_hhqCBkVICj33Z0Ld8Y2CTE0NAiQOyoebIESQjAEjeAbqLk6Nl5KeQ70nP-mepKAvpD9BI8FzTaEVEDHB80933RTcN91tVVZggxTobPypzYcYal_9Nc=w1200";
 const FROM_PROFILE = "In its own words, from its GitHub profile";
 const COMMUNITIES: Community[] = [
   {
@@ -87,6 +94,16 @@ const COMMUNITIES: Community[] = [
     img: { src: "https://psanctuarychurch.github.io/social-card.jpg", w: 1200, h: 630, alt: "Psanctuary Church on GitHub, in a gold frame beside a spore print with a golden stem ring." },
   },
   {
+    id: "entheo",
+    name: "Entheo Community",
+    kind: "A nationwide fellowship",
+    quote: "A nationwide fellowship of individuals for whom entheogens and nature immersion are part of a spiritual way of life",
+    source: FROM_PROFILE,
+    github: "https://github.com/EntheoCommunity",
+    site: "https://www.entheo.community/",
+    img: { src: ENTHEO_EMBLEM, w: 1200, h: 1205, alt: "Entheo Community's emblem, from its website: a green six-pointed star within a ring of lotus petals, on a wine-red disc.", emblem: true },
+  },
+  {
     id: "initiative",
     name: NAME,
     kind: "This initiative",
@@ -131,11 +148,11 @@ const GROUPS = [
 const S = {
   eyebrow: "Communities",
   title: "The communities Christopher W serves",
-  lede: "Christopher W, who started this initiative, also serves four life-changing healing communities, helping tend their homes on GitHub (Psanctuary has two). Each card below opens a community's GitHub home, where its own welcome greets you first, and each is described in its own public words.",
+  lede: "Christopher W, who started this initiative, also serves five life-changing healing communities, helping tend their homes on GitHub (Psanctuary has two). Each card below opens a community's GitHub home, where its own welcome greets you first, and each is described in its own public words.",
   path: "This initiative walks one path among several. It serves through sincere religious freedom, cultural history and community health, while others carry the decentralization, medical and lobbying efforts already underway. Every one of those efforts helps, and this path walks alongside them, not in competition with them.",
   review: "Translation in review",
   servesH: "Where Christopher W serves",
-  servesNote: "Four communities on five GitHub homes (Psanctuary has two), and this initiative itself. The pictures are each home's own share card.",
+  servesNote: "Five communities on six GitHub homes (Psanctuary has two), and this initiative itself. The pictures are each home's own share card; Entheo Community's comes from its website until its GitHub home opens.",
   github: "Open on GitHub",
   website: "Website",
   here: "You are here",
@@ -168,7 +185,7 @@ const hostOf = (href: string) => {
 
 <Base
   title={`Communities — ${NAME} AstroLog`}
-  description="The communities Christopher W serves, each in its own words and at its home on GitHub: PIR®, The Holy Earth Foundation, ORG, Psanctuary and Psanctuary Church, and the Facebook groups where people gather."
+  description="The communities Christopher W serves, each in its own words and at its home on GitHub: PIR®, The Holy Earth Foundation, ORG, Psanctuary and Psanctuary Church, and Entheo Community, with the Facebook groups where people gather."
   active="community"
   ogImage={pageCardUrl("communities")}
   ogAlt={`${NAME}: the communities Christopher W serves, beside a stone arch with its keystone set.`}
@@ -187,7 +204,7 @@ const hostOf = (href: string) => {
         {
           COMMUNITIES.map((c) => (
             <li class={`cm-card arr-shape${c.here ? " is-here" : ""}`}>
-              <div class="cm-thumb">
+              <div class={`cm-thumb${c.img.emblem ? " is-emblem" : ""}`}>
                 <img src={c.img.src} width={c.img.w} height={c.img.h} alt={c.img.alt} loading="lazy" decoding="async" />
                 {c.here && (
                   <span class="arr-map-here arr-shape">
@@ -417,6 +434,11 @@ const hostOf = (href: string) => {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  /* A square emblem (Entheo Community's, for now) is shown whole, centred on the card's own ground. */
+  .cm-thumb.is-emblem img {
+    object-fit: contain;
+    padding: 0.9rem;
   }
   .cm-body {
     display: flex;
