@@ -35,7 +35,7 @@ type Community = {
   kind?: string;
   quote?: string;
   source?: string;
-  // One plain line in place of a quote.
+  // One plain line, for a card that needs it said who set the home up.
   line?: string;
   github?: string;
   site: string;
@@ -140,17 +140,32 @@ const COMMUNITIES: Community[] = [
     alt: `${NAME}: a quiet docket page behind a stone arch; light travels along its stones from both sides to a golden keystone, which glows as it arrives.`,
     here: true,
   },
+  // A friend's project (on this page by Christopher's word, 2026-12-22). Its quote is from its own site, read that day.
+  // Nothing here says what it does, believes or supports: its own site does that.
+  {
+    id: "entheosproject",
+    name: "The Entheos Project",
+    kind: "A friend's project",
+    quote: "Keep the walls. Build the doors.",
+    source: "In its own words, from theentheosproject.com",
+    line: "Christopher is helping a friend set up this project's home on GitHub. Nothing here speaks for The Entheos Project.",
+    github: "https://github.com/theentheosproject",
+    site: "https://theentheosproject.com/",
+    banner: "entheosproject",
+    sits: "end",
+    alt: "The Entheos Project on GitHub, set up by a friend. His mark, a twelve-pointed figure of gold lines, turns once and comes to rest beside his words: Keep the walls. Build the doors. Two small lights keep walking its lines.",
+  },
 ];
 
 // Cards that wait for a yes (a private folder; in the public copy of this source there is none, and the page builds
-// the same without it). Only a card whose own switch is on is shown, after the initiative's.
+// the same without it). Only a card whose own switch is on is shown, after the others.
 type Held = { show: boolean; card: Community; ground: Ground };
 const HELD = Object.values(import.meta.glob<{ default: Held }>("/held/communities/*.ts", { eager: true }))
   .map((m) => m.default)
   .filter((h) => h.show);
 for (const { card } of HELD) {
   if (!existsSync(`public/assets/communities/${card.banner}-dark-still.svg`))
-    throw new Error(`communities: the card "${card.id}" is switched on, but its banners are not in public/assets/communities/ (see held/communities/card.ts, step 2)`);
+    throw new Error(`communities: the card "${card.id}" is switched on, but its banners are not in public/assets/communities/ (see held/communities/README.md)`);
 }
 const CARDS: Community[] = [...COMMUNITIES, ...HELD.map((h) => h.card)];
 const groundOf = (c: Community): Ground => GROUNDS[c.banner] ?? HELD.find((h) => h.card === c)!.ground;
@@ -207,7 +222,7 @@ const S = {
   here: "You are here",
   inviteKind: "An open door",
   invite: "Want to see your home here?",
-  inviteText: "I set up homes on GitHub for communities and people I serve, as gifts. If you would like one, a word to me is enough.",
+  inviteText: "I set up homes on GitHub for communities and people I serve, as gifts. Each one is built from the heart first. After that it is yours to keep or change.",
   inviteBy: "Christopher W, who keeps this page",
   inviteLink: "Find me on GitHub",
   fine: "Naming a community here describes where Christopher W serves. It doesn't mean any of them has endorsed this initiative or taken a position on it, and nothing here speaks for any of them. PIR®, as a 12-step fellowship, keeps to its own traditions.",
@@ -294,7 +309,7 @@ const hostOf = (href: string) => {
                   </blockquote>
                 )}
                 {c.source && <p class="cm-source" data-t={c.source}>{c.source}</p>}
-                {c.line && <p class="cm-line" lang="en">{c.line}</p>}
+                {c.line && <p class="cm-line" data-t={c.line}>{c.line}</p>}
                 <div class="cm-links">
                   {c.github && (
                     <a class="arr-btn arr-btn-primary arr-shape" href={c.github} aria-describedby={`cm-${c.id}`}>

@@ -29,6 +29,10 @@ export const GROUNDS: Record<string, Ground> = {
     dark: ["#1f251e #242620 #23251f #19221c #18211c #17201c #17201c #161f1c #161e1c", "#384820 #384820 #384820 #548442 #543942 #853943 #853943 #f0ffeb #f0ffeb"],
     light: ["#f6f9f2 #f4f6ef #f4f6ef #f6fbf2 #f5faf2 #f4faf1 #f4f9f0 #f3f9ef #f3f9ef", "#384820 #384820 #548442 #548442 #858443 #853943 #a03943 #a0201c #a0201c"],
   },
+  entheosproject: {
+    dark: ["#0b2938 #0a2837 #0a2634 #092432 #08222f #08202c #071e2a #071c27 #061b26", "#061924 #051823 #051620 #04141e #04121b #031018 #020e16 #020c13 #010b12"],
+    light: ["#f8fcfe #f8fbfe #f7fbfd #f6fafd #f5fafd #f4f9fd #f2f9fc #f1f8fc #f1f8fc", "#f0f8fc #f0f8fc #eff7fc #eef7fb #ecf6fb #ebf6fb #eaf5fb #e9f5fa #e9f4fa"],
+  },
   initiative: {
     dark: ["#0c1219 #0d121a #0d121a #0c141b #0d151c #0d151e #0d1623 #0d1527 #0d172b", "#0c121a #0c141b #0d151c #0d151e #0d1623 #0d1728 #0f192f #0d1931 #0d1630"],
     light: ["#f8f5ea #f8f5ea #f7f4e9 #f7f4e9 #f5f3e8 #f5f0e4 #f1edde #efe9d9 #eee8d6", "#f7f4e9 #f7f4e9 #f5f3e8 #f5f0e4 #f2edde #efe9d9 #ebe5d1 #e9e3cd #eae3cd"],
