@@ -43,8 +43,8 @@ type Community = {
   banner: string;
   // Where the banner sits in its taller frame: in the middle, or at the foot when its picture stands on the ground
   // (an arch, a grove, a stone floor, a band of colour along the edge).
-  // "fill": the banner grows to fill the frame, losing only the plain ground at its two ends.
-  sits?: "end" | "fill";
+  // "marble": in the middle, over a grown still copy of itself, because its ground has no one colour to go on with.
+  sits?: "end" | "marble";
   alt: string;
   here?: boolean;
 };
@@ -88,7 +88,7 @@ const COMMUNITIES: Community[] = [
     github: "https://github.com/Octagon-Religious-Research-Group-ORG",
     site: "https://orgspirituality.org/",
     banner: "org",
-    sits: "fill",
+    sits: "marble",
     alt: "ORG, the Octagon Religious-Research Group. Where science and spirituality meet. ORG's octagon turns while marbled ink flows under a breathing, perforated blotter sheet.",
   },
   {
@@ -156,7 +156,9 @@ const CARDS: Community[] = [...COMMUNITIES, ...HELD.map((h) => h.card)];
 const groundOf = (c: Community): Ground => GROUNDS[c.banner] ?? HELD.find((h) => h.card === c)!.ground;
 const groundVars = (c: Community) => {
   const g = groundOf(c);
-  return `--dark-top:${across(g.dark[0])};--dark-foot:${across(g.dark[1])};--light-top:${across(g.light[0])};--light-foot:${across(g.light[1])}`;
+  const back = (scheme: string) => `url(${base}/assets/communities/${c.banner}-${scheme}-still.svg)`;
+  const marble = c.sits === "marble" ? `--dark-back:${back("dark")};--light-back:${back("light")};` : "";
+  return `${marble}--dark-top:${across(g.dark[0])};--dark-foot:${across(g.dark[1])};--light-top:${across(g.light[0])};--light-foot:${across(g.light[1])}`;
 };
 // The invitation fills its row: in three columns and in two.
 const left = (columns: number) => columns - (CARDS.length % columns);
@@ -596,16 +598,17 @@ const hostOf = (href: string) => {
     -webkit-mask-image: linear-gradient(transparent, #000 var(--melt-top));
     mask-image: linear-gradient(transparent, #000 var(--melt-top));
   }
-  /* ORG's flowing marble has no one colour to go on with, so its banner grows a quarter and fills the frame. Its words
-     and its octagon stand between 84 and 1020 of its 1280, and 50 to 1074 is what shows. */
-  .cm-thumb.sits-fill .cm-banner {
-    left: -4.88%;
-    bottom: 0;
-    width: 125%;
-    height: 100%;
-    max-width: none;
-    -webkit-mask-image: none;
-    mask-image: none;
+  /* ORG's flowing marble has no one colour to go on with, so the room above and below its banner shows the marble of
+     its own still copy, grown to fill the frame. The banner itself is whole: its smallest line is set in the reader's
+     own system font, which can run wider than it does here, and it needs the room. The octagon and the words of the
+     copy behind stay hidden: the banner is opaque again (8%) before they would begin. */
+  .cm-thumb.sits-marble {
+    --melt-top: 8%;
+    --melt-foot: 8%;
+    background: var(--dark-back) center / cover no-repeat;
+  }
+  :root[data-theme="parchment"] .cm-thumb.sits-marble {
+    background: var(--light-back) center / cover no-repeat;
   }
   /* The invitation's street of doors, in the page's own colours. */
   .cm-thumb.cm-street,
