@@ -467,6 +467,12 @@
         "Open on GitHub": "Abrir en GitHub",
         "Website": "Sitio web",
         "You are here": "Estás aquí",
+        // The invitation, the last card of the grid.
+        "An open door": "Una puerta abierta",
+        "Want to see your home here?": "¿Quieres ver tu hogar aquí?",
+        "I set up homes on GitHub for communities and people I serve, as gifts. If you would like one, a word to me is enough.": "Preparo hogares en GitHub para comunidades y personas a las que sirvo, como regalos. Si quieres uno, basta con que me escribas unas palabras.",
+        "Christopher W, who keeps this page": "Christopher W, quien cuida esta página",
+        "Find me on GitHub": "Encuéntrame en GitHub",
         "Naming a community here describes where Christopher W serves. It doesn't mean any of them has endorsed this initiative or taken a position on it, and nothing here speaks for any of them. PIR®, as a 12-step fellowship, keeps to its own traditions.": "Nombrar aquí a una comunidad describe dónde sirve Christopher W. No significa que alguna de ellas haya respaldado esta iniciativa ni tomado una postura sobre ella, y nada de lo que hay aquí habla por ninguna de ellas. PIR®, como fraternidad de 12 pasos, se mantiene fiel a sus propias tradiciones.",
         "A group Christopher W manages": "Un grupo que administra Christopher W",
         "Related group": "Grupo relacionado",

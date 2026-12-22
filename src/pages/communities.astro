@@ -14,10 +14,16 @@
 // Christopher W serves, never as partners or affiliates, always with the "doesn't speak for them" line.
 // People: first name and last initial.
 //
+// The grid always ends in a full row: the last card is an invitation ("Want to see your home here?"), and it takes the
+// places left in its row (2026-12-22). A card may also wait outside this folder until the people it names have said
+// yes; while it waits, nothing about it is in this site.
+//
 // Languages (kit 1.5): every string marked data-t is translated in place from org.js's i18n block
 // (exact match, English as the key), when the visitor chooses Español. Names and the communities' own
 // quoted words stay as written (the kit's rule), marked lang="en".
+import { existsSync } from "node:fs";
 import Base from "../layouts/Base.astro";
+import { GROUNDS, across, type Ground } from "../data/community-grounds";
 import { LOG, NAME } from "../data/site";
 import { pageCardUrl } from "../og/pages";
 
@@ -26,13 +32,19 @@ const base = import.meta.env.BASE_URL;
 type Community = {
   id: string;
   name: string;
-  kind: string;
-  quote: string;
-  source: string;
-  github: string;
+  kind?: string;
+  quote?: string;
+  source?: string;
+  // One plain line in place of a quote.
+  line?: string;
+  github?: string;
   site: string;
   // The home's banner, as public/assets/communities/<banner>-dark.svg, -light.svg and their -still copies (1280 by 400).
   banner: string;
+  // Where the banner sits in its taller frame: in the middle, or at the foot when its picture stands on the ground
+  // (an arch, a grove, a stone floor, a band of colour along the edge).
+  // "fill": the banner grows to fill the frame, losing only the plain ground at its two ends.
+  sits?: "end" | "fill";
   alt: string;
   here?: boolean;
 };
@@ -76,6 +88,7 @@ const COMMUNITIES: Community[] = [
     github: "https://github.com/Octagon-Religious-Research-Group-ORG",
     site: "https://orgspirituality.org/",
     banner: "org",
+    sits: "fill",
     alt: "ORG, the Octagon Religious-Research Group. Where science and spirituality meet. ORG's octagon turns while marbled ink flows under a breathing, perforated blotter sheet.",
   },
   {
@@ -87,6 +100,7 @@ const COMMUNITIES: Community[] = [
     github: "https://github.com/psanctuary",
     site: "https://psanctuary.github.io/",
     banner: "psanctuary",
+    sits: "end",
     alt: "Psanctuary on GitHub: a spore print in many colours turns slowly, in a grove: small mushrooms in the same colours rise from threads of mycelium along the foot, spores drift up from them, and lights travel the threads.",
   },
   {
@@ -98,6 +112,7 @@ const COMMUNITIES: Community[] = [
     github: "https://github.com/psanctuarychurch",
     site: "https://www.psanctuary.org/",
     banner: "psanctuarychurch",
+    sits: "end",
     alt: "Psanctuary Church on GitHub: a violet spore print with a gold ring, seen as a rose window inside a pointed arch; gold light falls across a stone floor, two candles burn beside it, and threads of mycelium run beneath the floor.",
   },
   {
@@ -109,6 +124,7 @@ const COMMUNITIES: Community[] = [
     github: "https://github.com/EntheoCommunity",
     site: "https://www.entheo.community/",
     banner: "entheo",
+    sits: "end",
     alt: "Entheo Community's own mark, twelve green petals around a six-pointed star inside a red ring, comes together from puzzle pieces that slide in and click into place, beside the community's name and its own first sentence.",
   },
   {
@@ -120,10 +136,32 @@ const COMMUNITIES: Community[] = [
     github: "https://github.com/drasticstatic/psychedelic-policy-reform-astro-public",
     site: `${LOG}/`,
     banner: "initiative",
+    sits: "end",
     alt: `${NAME}: a quiet docket page behind a stone arch; light travels along its stones from both sides to a golden keystone, which glows as it arrives.`,
     here: true,
   },
 ];
+
+// Cards that wait for a yes (a private folder; in the public copy of this source there is none, and the page builds
+// the same without it). Only a card whose own switch is on is shown, after the initiative's.
+type Held = { show: boolean; card: Community; ground: Ground };
+const HELD = Object.values(import.meta.glob<{ default: Held }>("/held/communities/*.ts", { eager: true }))
+  .map((m) => m.default)
+  .filter((h) => h.show);
+for (const { card } of HELD) {
+  if (!existsSync(`public/assets/communities/${card.banner}-dark-still.svg`))
+    throw new Error(`communities: the card "${card.id}" is switched on, but its banners are not in public/assets/communities/ (see held/communities/card.ts, step 2)`);
+}
+const CARDS: Community[] = [...COMMUNITIES, ...HELD.map((h) => h.card)];
+const groundOf = (c: Community): Ground => GROUNDS[c.banner] ?? HELD.find((h) => h.card === c)!.ground;
+const groundVars = (c: Community) => {
+  const g = groundOf(c);
+  return `--dark-top:${across(g.dark[0])};--dark-foot:${across(g.dark[1])};--light-top:${across(g.light[0])};--light-foot:${across(g.light[1])}`;
+};
+// The invitation fills its row: in three columns and in two.
+const left = (columns: number) => columns - (CARDS.length % columns);
+const inviteSpans = `--of-three:${left(3)};--of-two:${left(2)}`;
+const KEEPER = "https://github.com/drasticstatic";
 
 // The Facebook groups: the Community window's four, in its own words (org.js keeps their addresses
 // for "/" search; Christopher's decision, 2026-10-22).
@@ -165,6 +203,11 @@ const S = {
   github: "Open on GitHub",
   website: "Website",
   here: "You are here",
+  inviteKind: "An open door",
+  invite: "Want to see your home here?",
+  inviteText: "I set up homes on GitHub for communities and people I serve, as gifts. If you would like one, a word to me is enough.",
+  inviteBy: "Christopher W, who keeps this page",
+  inviteLink: "Find me on GitHub",
   fine: "Naming a community here describes where Christopher W serves. It doesn't mean any of them has endorsed this initiative or taken a position on it, and nothing here speaks for any of them. PIR®, as a 12-step fellowship, keeps to its own traditions.",
   gatherH: "Where we gather",
   gatherNote: "For now, people following this work gather in Facebook groups in Pennsylvania. Two are groups Christopher W manages; two are related groups run by others. Facebook may ask you to sign in.",
@@ -217,11 +260,11 @@ const hostOf = (href: string) => {
     <section class="cm-group" aria-labelledby="cm-serves">
       <h2 class="arr-map-h" id="cm-serves"><i class="ph ph-hand-heart" aria-hidden="true"></i> <span data-t={S.servesH}>{S.servesH}</span></h2>
       <p class="arr-map-note" data-t={S.servesNote}>{S.servesNote}</p>
-      <ul class="cm-grid" role="list">
+      <div class="cm-cards"><ul class="cm-grid" role="list">
         {
-          COMMUNITIES.map((c) => (
+          CARDS.map((c) => (
             <li class={`cm-card arr-shape${c.here ? " is-here" : ""}`}>
-              <div class="cm-thumb">
+              <div class={`cm-thumb${c.sits ? ` sits-${c.sits}` : ""}`} style={groundVars(c)}>
                 {BANNER_VARIANTS.map(([scheme, still]) => (
                   <img
                     class={`cm-banner is-${scheme} ${still ? "is-still" : "is-moving"}`}
@@ -241,28 +284,80 @@ const hostOf = (href: string) => {
                 )}
               </div>
               <div class="cm-body">
-                <span class="cm-kind" data-t={c.kind}>{c.kind}</span>
+                {c.kind && <span class="cm-kind" data-t={c.kind}>{c.kind}</span>}
                 <h3 class="cm-name" id={`cm-${c.id}`} translate="no">{c.name}</h3>
-                <blockquote class="cm-quote" lang="en">
-                  <p>“{c.quote}”</p>
-                </blockquote>
-                <p class="cm-source" data-t={c.source}>{c.source}</p>
+                {c.quote && (
+                  <blockquote class="cm-quote" lang="en">
+                    <p>“{c.quote}”</p>
+                  </blockquote>
+                )}
+                {c.source && <p class="cm-source" data-t={c.source}>{c.source}</p>}
+                {c.line && <p class="cm-line" lang="en">{c.line}</p>}
                 <div class="cm-links">
-                  <a class="arr-btn arr-btn-primary arr-shape" href={c.github} aria-describedby={`cm-${c.id}`}>
-                    <i class="ph ph-github-logo" aria-hidden="true" />
-                    <span data-t={S.github}>{S.github}</span>
-                  </a>
-                  <a class="arr-btn arr-shape" href={c.site} aria-describedby={`cm-${c.id}`}>
+                  {c.github && (
+                    <a class="arr-btn arr-btn-primary arr-shape" href={c.github} aria-describedby={`cm-${c.id}`}>
+                      <i class="ph ph-github-logo" aria-hidden="true" />
+                      <span data-t={S.github}>{S.github}</span>
+                    </a>
+                  )}
+                  <a class={`arr-btn arr-shape${c.github ? "" : " arr-btn-primary"}`} href={c.site} aria-describedby={`cm-${c.id}`}>
                     <i class="ph ph-globe-simple" aria-hidden="true" />
                     <span data-t={S.website}>{S.website}</span>
                   </a>
                 </div>
-                <span class="arr-map-url" translate="no">{hostOf(c.github)}</span>
+                <span class="arr-map-url" translate="no">{hostOf(c.github ?? c.site)}</span>
               </div>
             </li>
           ))
         }
-      </ul>
+        <li class="cm-card cm-invite arr-shape" style={inviteSpans}>
+          <div class="cm-thumb cm-street">
+            {/* This page's own drawing: a street of closed doors in outline, and one that stands open with its light on. */}
+            <svg viewBox="0 0 1280 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="cm-beam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="var(--stone)" stop-opacity=".5" />
+                  <stop offset="1" stop-color="var(--stone)" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="cm-halo">
+                  <stop offset="0" stop-color="var(--stone)" stop-opacity=".45" />
+                  <stop offset="1" stop-color="var(--stone)" stop-opacity="0" />
+                </radialGradient>
+                <path id="cm-shut" d="M-62 400V236a62 62 0 0 1 124 0V400M34 322v14" />
+              </defs>
+              <g class="cm-shuts">
+                {[-1060, -800, -540, -280, -20, 240, 1040, 1300, 1560, 1820, 2080, 2340].map((x) => <use href="#cm-shut" x={x} />)}
+              </g>
+              <circle class="cm-halo" cx="640" cy="262" r="250" fill="url(#cm-halo)" />
+              <path class="cm-beam" d="M566 400H714L842 500H438Z" fill="url(#cm-beam)" />
+              <path class="cm-ground" d="M-1400 400H2680" />
+              <path class="cm-inside" d="M566 400V204a74 74 0 0 1 148 0V400Z" />
+              <path class="cm-leaf" d="M566 400V204a74 74 0 0 1 22-52L520 128a92 92 0 0 0-22 62V432Z" />
+              <circle class="cm-knob" cx="514" cy="300" r="6" />
+              <path class="cm-frame" d="M552 400V204a88 88 0 0 1 176 0V400" />
+              <g class="cm-motes">
+                <circle cx="612" cy="392" r="5" />
+                <circle cx="652" cy="396" r="4" />
+                <circle cx="684" cy="390" r="5" />
+                <circle cx="632" cy="394" r="3.5" />
+              </g>
+            </svg>
+          </div>
+          <div class="cm-body">
+            <span class="cm-kind" data-t={S.inviteKind}>{S.inviteKind}</span>
+            <h3 class="cm-name" id="cm-invite" data-t={S.invite}>{S.invite}</h3>
+            <p class="cm-line" data-t={S.inviteText}>{S.inviteText}</p>
+            <p class="cm-source" data-t={S.inviteBy}>{S.inviteBy}</p>
+            <div class="cm-links">
+              <a class="arr-btn arr-shape" href={KEEPER} aria-describedby="cm-invite">
+                <i class="ph ph-door-open" aria-hidden="true"></i>
+                <span data-t={S.inviteLink}>{S.inviteLink}</span>
+              </a>
+            </div>
+            <span class="arr-map-url" translate="no">{hostOf(KEEPER)}</span>
+          </div>
+        </li>
+      </ul></div>
       <p class="cm-fine" data-t={S.fine}>{S.fine}</p>
     </section>
 
@@ -360,7 +455,7 @@ const hostOf = (href: string) => {
 
 <style>
   .cm-page {
-    max-width: 72rem;
+    max-width: 76rem; /* as wide as the header */
     margin: 0 auto;
     padding: 2.75rem 1.25rem 2rem;
   }
@@ -423,13 +518,35 @@ const hostOf = (href: string) => {
   .cm-group {
     margin: 2rem 0 0;
   }
+  /* One column, two, then three, by the room the grid itself has. --col is one column's width. */
+  .cm-cards {
+    container: cm-cards / inline-size;
+  }
   .cm-grid {
+    --cols: 1;
+    --col: calc((100cqw - (var(--cols) - 1) * 1rem) / var(--cols));
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     gap: 1rem;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  @container cm-cards (min-width: 39rem) {
+    .cm-grid {
+      --cols: 2;
+    }
+    .cm-invite {
+      grid-column: span var(--of-two);
+    }
+  }
+  @container cm-cards (min-width: 59rem) {
+    .cm-grid {
+      --cols: 3;
+    }
+    .cm-invite {
+      grid-column: span var(--of-three);
+    }
   }
   .cm-card {
     display: flex;
@@ -449,19 +566,129 @@ const hostOf = (href: string) => {
   :root:not([data-motion="still"]) .cm-card:hover {
     transform: translateY(-2px);
   }
-  /* Every home's banner is 1280 by 400, so one box of that shape holds each one whole: it fills the card edge to
-     edge, with no bars above or below and nothing cut off. */
+  /* Every home's banner is 1280 by 400. The frame is a quarter taller (1280 by 500), the same on every card, and the
+     banner is shown whole in it, at its own shape: no word is cut off and nothing is stretched. The room above it, or
+     above and below, carries the colours the banner has at that edge (community-grounds.ts), and the banner's own edge
+     melts into them, so its ground goes on and no bar shows. */
   .cm-thumb {
+    --melt-top: 12%;
+    --melt-foot: 12%;
     position: relative;
     display: block;
-    aspect-ratio: 1280 / 400;
-    background: var(--surface-muted);
+    height: calc(var(--col) * 500 / 1280);
+    background: var(--dark-top) top / 100% 50% no-repeat, var(--dark-foot) bottom / 100% 50% no-repeat;
     overflow: hidden;
   }
-  .cm-thumb img {
+  :root[data-theme="parchment"] .cm-thumb {
+    background: var(--light-top) top / 100% 50% no-repeat, var(--light-foot) bottom / 100% 50% no-repeat;
+  }
+  .cm-thumb .cm-banner {
+    position: absolute;
+    left: 0;
+    bottom: 10%;
+    width: 100%;
+    height: 80%;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--melt-top), #000 calc(100% - var(--melt-foot)), transparent);
+    mask-image: linear-gradient(transparent, #000 var(--melt-top), #000 calc(100% - var(--melt-foot)), transparent);
+  }
+  .cm-thumb.sits-end .cm-banner {
+    bottom: 0;
+    -webkit-mask-image: linear-gradient(transparent, #000 var(--melt-top));
+    mask-image: linear-gradient(transparent, #000 var(--melt-top));
+  }
+  /* ORG's flowing marble has no one colour to go on with, so its banner grows a quarter and fills the frame. Its words
+     and its octagon stand between 84 and 1020 of its 1280, and 50 to 1074 is what shows. */
+  .cm-thumb.sits-fill .cm-banner {
+    left: -4.88%;
+    bottom: 0;
+    width: 125%;
+    height: 100%;
+    max-width: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  /* The invitation's street of doors, in the page's own colours. */
+  .cm-thumb.cm-street,
+  :root[data-theme="parchment"] .cm-thumb.cm-street {
+    background: linear-gradient(var(--surface-muted), color-mix(in srgb, var(--leaf) 12%, var(--surface)) 80%, var(--surface-muted) 80%);
+  }
+  .cm-street svg {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    overflow: visible;
+  }
+  .cm-shuts,
+  .cm-ground,
+  .cm-frame {
+    fill: none;
+    stroke: color-mix(in srgb, var(--stone) 45%, var(--border));
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .cm-shuts {
+    stroke-dasharray: 12 11;
+    opacity: 0.75;
+  }
+  .cm-frame {
+    stroke: var(--stone);
+    stroke-width: 7;
+  }
+  .cm-inside {
+    fill: color-mix(in srgb, var(--stone) 32%, #fff6da);
+  }
+  .cm-leaf {
+    fill: color-mix(in srgb, var(--leaf) 45%, var(--surface));
+    stroke: var(--leaf);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  .cm-knob,
+  .cm-motes {
+    fill: var(--stone);
+  }
+  .cm-motes circle {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="still"]) .cm-halo,
+    :root:not([data-motion="still"]) .cm-beam {
+      animation: cm-breathe 7s ease-in-out infinite;
+    }
+    :root:not([data-motion="still"]) .cm-motes circle {
+      animation: cm-rise 9s linear infinite;
+    }
+    .cm-motes circle:nth-child(2) {
+      animation-delay: -2.4s !important;
+    }
+    .cm-motes circle:nth-child(3) {
+      animation-delay: -4.7s !important;
+    }
+    .cm-motes circle:nth-child(4) {
+      animation-delay: -6.9s !important;
+    }
+  }
+  @keyframes cm-breathe {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @keyframes cm-rise {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+    20% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(34px, -330px);
+    }
   }
   /* One of the four copies shows. Without the kit (no data-theme yet) the page is Docket, a dark light, and moves.
      Parchment is the page's one light scheme (org.js). "Still" is the kit's motion that moves nothing; the kit chooses it
@@ -515,6 +742,12 @@ const hostOf = (href: string) => {
     font-size: 1rem;
     line-height: 1.5;
     color: var(--foreground);
+  }
+  .cm-line {
+    margin: 0.25rem 0 0.35rem;
+    max-width: 36rem;
+    font-size: 1rem;
+    line-height: 1.55;
   }
   .cm-source {
     margin: 0 0 0.35rem;
