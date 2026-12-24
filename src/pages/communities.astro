@@ -235,6 +235,12 @@ const S = {
   nextStartH: "How to start",
   nextStart: "Send Christopher a word: who the home is for, and your own site if there is one. It goes from there, at your pace.",
   nextReach: "Reach out",
+  helloH: "About a home: straight to Christopher",
+  helloHub: "Christopher W on GitHub",
+  helloHubText: "His GitHub profile lists the ways he can be reached. Say who the home is for, and add your own site if there is one.",
+  helloHubOpen: "Open the profile",
+  helloGroupsH: "Or say hello where the community already gathers",
+  helloFine: "Please don't send personal legal details through any of these. This initiative works on policy and evidence and can't give legal advice.",
   fine: "Naming a community here describes where Christopher W serves. It doesn't mean any of them has endorsed this initiative or taken a position on it, and nothing here speaks for any of them. PIR®, as a 12-step fellowship, keeps to its own traditions.",
   gatherH: "Where we gather",
   gatherNote: "For now, people following this work gather in Facebook groups in Pennsylvania. Two are groups Christopher W manages; two are related groups run by others. Facebook may ask you to sign in.",
@@ -396,8 +402,43 @@ const hostOf = (href: string) => {
           <p data-t={S.nextYours}>{S.nextYours}</p>
           <h3 data-t={S.nextStartH}>{S.nextStartH}</h3>
           <p data-t={S.nextStart}>{S.nextStart}</p>
-          {/* The site's own "Reach out" (Base.astro's footer): the kit's contact window, or his GitHub without it. */}
-          <a class="arr-btn arr-btn-primary arr-shape" href={KEEPER} data-arrival-open="contact"><i class="ph ph-envelope-simple" aria-hidden="true"></i> <span data-t={S.nextReach}>{S.nextReach}</span></a>
+          {/* With the kit this opens the window below, his GitHub first and the groups after it; without it, his GitHub.
+              Everywhere else "Reach out" still opens the kit's own contact window. */}
+          <a class="arr-btn arr-btn-primary arr-shape" href={KEEPER} data-cm-hello><i class="ph ph-envelope-simple" aria-hidden="true"></i> <span data-t={S.nextReach}>{S.nextReach}</span></a>
+        </div>
+        {/* "Reach out", for someone who came from the card (2026-12-23): only ever shown as a copy, in a window. */}
+        <div data-cm-hello-words hidden>
+          <h3 class="cm-hello-h" data-t={S.helloH}>{S.helloH}</h3>
+          <ul class="arr-paths" role="list">
+            <li class="arr-path arr-shape">
+              <span class="arr-path-icon arr-shape"><i class="ph ph-github-logo" aria-hidden="true"></i></span>
+              <div class="arr-path-main">
+                <h4 data-t={S.helloHub}>{S.helloHub}</h4>
+                <p data-t={S.helloHubText}>{S.helloHubText}</p>
+                <div class="arr-path-actions">
+                  <a class="arr-btn arr-btn-primary arr-shape" href={KEEPER} rel="noopener"><i class="ph ph-arrow-square-out" aria-hidden="true"></i> <span data-t={S.helloHubOpen}>{S.helloHubOpen}</span></a>
+                  <span class="arr-path-where" translate="no">{hostOf(KEEPER)}</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+          <h3 class="cm-hello-h" data-t={S.helloGroupsH}>{S.helloGroupsH}</h3>
+          <ul class="arr-paths" role="list">
+            {GROUPS.slice(0, 2).map((g) => (
+              <li class="arr-path arr-shape">
+                <span class="arr-path-icon arr-shape"><i class="ph ph-facebook-logo" aria-hidden="true" /></span>
+                <div class="arr-path-main">
+                  <h4 translate="no">{g.name}</h4>
+                  <p data-t={g.text}>{g.text}</p>
+                  <div class="arr-path-actions">
+                    <a class="arr-btn arr-shape" href={g.href} rel="noopener"><i class="ph ph-arrow-square-out" aria-hidden="true" /> <span data-t={S.openGroup}>{S.openGroup}</span></a>
+                    <span class="arr-path-where" translate="no">{hostOf(g.href)}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="arr-fine" data-t={S.helloFine}>{S.helloFine}</p>
         </div>
       </section>
       <p class="cm-fine" data-t={S.fine}>{S.fine}</p>
@@ -503,6 +544,7 @@ const hostOf = (href: string) => {
     var section = document.getElementById("next-home");
     if (!link || !section || !window.Arrival || !window.Arrival.dialog) return;
     var last = null;
+    var hello = null;
     link.setAttribute("aria-haspopup", "dialog");
     function open() {
       // Made again each time, so it is always in the language the page is in now.
@@ -513,7 +555,24 @@ const hostOf = (href: string) => {
         html: section.querySelector("[data-cm-next-words]").outerHTML,
         cls: "cm-next-window",
       });
+      last.el.querySelector("[data-cm-hello]").addEventListener("click", function (e) {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        this.focus({ preventScroll: true });
+        openHello();
+      });
       last.show();
+    }
+    // On top of the first window: closing it comes back to "Reach out", and closing that one to the card.
+    function openHello() {
+      if (hello) hello.el.remove();
+      hello = window.Arrival.dialog({
+        title: section.querySelector("[data-cm-hello]").textContent.trim(),
+        eyebrow: section.querySelector("h2").textContent.trim(),
+        html: section.querySelector("[data-cm-hello-words]").innerHTML,
+        cls: "arr-contact cm-hello-window",
+      });
+      hello.show(hello.el.querySelector(".arr-path a"));
     }
     link.addEventListener("click", function (e) {
       if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -876,11 +935,26 @@ const hostOf = (href: string) => {
     border-radius: 10px;
     background: var(--surface-muted);
   }
-  :global(.cm-next-window .arr-x) {
+  /* the kit styles a way in's name as an h3; here it sits under one, so it is an h4 of the same look */
+  .arr-path h4 {
+    margin: 0.1rem 0 0.3rem;
+    font: 400 1.15rem/1.25 var(--font-heading);
+    font-variation-settings: var(--heading-settings);
+    color: var(--heading);
+  }
+  .cm-hello-h {
+    margin: 1.4rem 0 0.7rem;
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+  :global(.cm-next-window .arr-x),
+  :global(.cm-hello-window .arr-x) {
     width: 44px;
     height: 44px;
   }
   @media (prefers-reduced-motion: reduce) {
+    :global(.cm-hello-window[open] .arr-lift),
+    :global(.cm-hello-window[open]::backdrop),
     :global(.cm-next-window[open] .arr-lift),
     :global(.cm-next-window[open]::backdrop) {
       animation: none;
