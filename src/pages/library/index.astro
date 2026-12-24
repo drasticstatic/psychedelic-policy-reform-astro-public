@@ -40,6 +40,24 @@ const base = import.meta.env.BASE_URL;
       }
     </ul>
     <p class="no-results" id="no-results" hidden>Nothing matches that search. Try fewer words.</p>
+
+    {/* Books by others (Christopher, 2026-12-23). Title, author, publisher and date as its Amazon page gave them that day.
+        A book's author is named as the cover names them; everyone else on this site is a first name and an initial. */}
+    <section class="reading" id="reading" aria-labelledby="reading-title">
+      <h2 id="reading-title"><i class="ph ph-book-open-text" aria-hidden="true"></i> Reading</h2>
+      <p class="reading-book">
+        <cite>The Psychedelic Reformation: Why Psilocybin Belongs in a Church, Not a Clinic</cite>, by Eric Osborne
+        (Parasol Publishing, November 2, 2026).
+      </p>
+      <p class="reading-links">
+        <a href="https://www.amazon.com/dp/B0HPM7NNV5" rel="noopener">See the book on Amazon</a>
+        <a href="https://read.amazon.com/sample/B0HPM7NNV5?clientId=share" rel="noopener">Read a sample</a>
+      </p>
+      <p class="reading-note">
+        The book speaks for its author, not for this initiative, and listing it here isn't an endorsement.
+        Nothing on this page is legal or medical advice.
+      </p>
+    </section>
   </section>
 </Base>
 
@@ -119,6 +137,31 @@ const base = import.meta.env.BASE_URL;
     color: var(--foreground);
   }
   .entry-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  .reading {
+    margin-top: 2.75rem;
+  }
+  .reading h2 {
+    font-size: 1.45rem;
+    margin: 0 0 0.6rem;
+  }
+  .reading h2 .ph {
+    color: var(--stone);
+  }
+  .reading p {
+    margin: 0 0 0.6rem;
+  }
+  .reading-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+  }
+  .reading-links a {
+    padding: 0.35rem 0;
+  }
+  .reading-note {
     font-size: 0.95rem;
     color: var(--muted);
   }
