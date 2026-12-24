@@ -14,8 +14,11 @@
 // Christopher W serves, never as partners or affiliates, always with the "doesn't speak for them" line.
 // People: first name and last initial.
 //
-// The grid always ends in a full row: the last card is an invitation ("Want to see your home here?"), and it takes the
-// places left in its row (2026-12-22). A card may also wait outside this folder until the people it names have said
+// The grid always ends in a full row: the last card is an invitation, and it takes the places left in its row
+// (2026-12-22). Since 2026-12-23 it asks "Want to be the next home?" and opens a window (the kit's own dialog) with the
+// same words as Christopher's resume site. Those words stand once on this page, in #next-home: the window shows a copy,
+// and without the kit (or without JavaScript) the section itself shows and the card's link leads there.
+// A card may also wait outside this folder until the people it names have said
 // yes; while it waits, nothing about it is in this site.
 //
 // Languages (kit 1.5): every string marked data-t is translated in place from org.js's i18n block
@@ -221,10 +224,17 @@ const S = {
   website: "Website",
   here: "You are here",
   inviteKind: "An open door",
-  invite: "Want to see your home here?",
-  inviteText: "I set up homes on GitHub for communities and people I serve, as gifts. Each one is built from the heart first. After that it is yours to keep or change.",
-  inviteBy: "Christopher W, who keeps this page",
-  inviteLink: "Find me on GitHub",
+  invite: "Want to be the next home?",
+  inviteText: "For a person or a community who would like a place on GitHub, beside a site of their own or as a first one.",
+  inviteLink: "How a home begins",
+  nextIntro: "A home here is a place on GitHub for a person or a community. It takes one of two shapes:",
+  nextDoor: "<strong>A door beside your own site.</strong> Your site stays yours, as it is. A door on GitHub is opened next to it, and points back to it.",
+  nextGift: "<strong>A place set up as a gift.</strong> If you have no site yet, a first one can be set up for you.",
+  nextYoursH: "It is yours",
+  nextYours: "It costs you nothing. Keep it, change it, or have it taken down. What it says about you is for you to decide.",
+  nextStartH: "How to start",
+  nextStart: "Send Christopher a word: who the home is for, and your own site if there is one. It goes from there, at your pace.",
+  nextReach: "Reach out",
   fine: "Naming a community here describes where Christopher W serves. It doesn't mean any of them has endorsed this initiative or taken a position on it, and nothing here speaks for any of them. PIR®, as a 12-step fellowship, keeps to its own traditions.",
   gatherH: "Where we gather",
   gatherNote: "For now, people following this work gather in Facebook groups in Pennsylvania. Two are groups Christopher W manages; two are related groups run by others. Facebook may ask you to sign in.",
@@ -364,17 +374,32 @@ const hostOf = (href: string) => {
             <span class="cm-kind" data-t={S.inviteKind}>{S.inviteKind}</span>
             <h3 class="cm-name" id="cm-invite" data-t={S.invite}>{S.invite}</h3>
             <p class="cm-line" data-t={S.inviteText}>{S.inviteText}</p>
-            <p class="cm-source" data-t={S.inviteBy}>{S.inviteBy}</p>
             <div class="cm-links">
-              <a class="arr-btn arr-shape" href={KEEPER} aria-describedby="cm-invite">
+              <a class="arr-btn arr-shape" href="#next-home" data-cm-next aria-describedby="cm-invite">
                 <i class="ph ph-door-open" aria-hidden="true"></i>
                 <span data-t={S.inviteLink}>{S.inviteLink}</span>
               </a>
             </div>
-            <span class="arr-map-url" translate="no">{hostOf(KEEPER)}</span>
           </div>
         </li>
       </ul></div>
+      {/* The invitation's words. With the kit running this section is hidden and the card opens them in a window. */}
+      <section class="cm-next" id="next-home" aria-labelledby="cm-next-title" tabindex="-1">
+        <h2 class="arr-map-h" id="cm-next-title"><i class="ph ph-door-open" aria-hidden="true"></i> <span data-t={S.invite}>{S.invite}</span></h2>
+        <div data-cm-next-words>
+          <p data-t={S.nextIntro}>{S.nextIntro}</p>
+          <ul class="cm-shapes">
+            <li data-t={S.nextDoor} set:html={S.nextDoor} />
+            <li data-t={S.nextGift} set:html={S.nextGift} />
+          </ul>
+          <h3 data-t={S.nextYoursH}>{S.nextYoursH}</h3>
+          <p data-t={S.nextYours}>{S.nextYours}</p>
+          <h3 data-t={S.nextStartH}>{S.nextStartH}</h3>
+          <p data-t={S.nextStart}>{S.nextStart}</p>
+          {/* The site's own "Reach out" (Base.astro's footer): the kit's contact window, or his GitHub without it. */}
+          <a class="arr-btn arr-btn-primary arr-shape" href={KEEPER} data-arrival-open="contact"><i class="ph ph-envelope-simple" aria-hidden="true"></i> <span data-t={S.nextReach}>{S.nextReach}</span></a>
+        </div>
+      </section>
       <p class="cm-fine" data-t={S.fine}>{S.fine}</p>
     </section>
 
@@ -467,6 +492,37 @@ const hostOf = (href: string) => {
     }
     apply();
     window.addEventListener("arrival:change", apply);
+  })();
+</script>
+
+<!-- "Want to be the next home?" opens the words of #next-home in the kit's dialog (focus moves in and stays in, Esc
+     and the backdrop close it, focus returns to the card). Without the kit the link stays a plain link to them. -->
+<script is:inline>
+  (function () {
+    var link = document.querySelector("[data-cm-next]");
+    var section = document.getElementById("next-home");
+    if (!link || !section || !window.Arrival || !window.Arrival.dialog) return;
+    var last = null;
+    link.setAttribute("aria-haspopup", "dialog");
+    function open() {
+      // Made again each time, so it is always in the language the page is in now.
+      if (last) last.el.remove();
+      last = window.Arrival.dialog({
+        title: section.querySelector("h2").textContent.trim(),
+        eyebrow: document.querySelector(".cm-invite .cm-kind").textContent,
+        html: section.querySelector("[data-cm-next-words]").outerHTML,
+        cls: "cm-next-window",
+      });
+      last.show();
+    }
+    link.addEventListener("click", function (e) {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      link.focus({ preventScroll: true }); // Safari doesn't focus a clicked link, and focus comes back here
+      open();
+    });
+    // The link opened in a new tab, or shared.
+    if (location.hash === "#next-home" && !document.querySelector("dialog[open]")) open();
   })();
 </script>
 
@@ -788,6 +844,47 @@ const hostOf = (href: string) => {
   }
   .cm-body .arr-map-url {
     margin-top: 0.15rem;
+  }
+  /* The invitation's words: hidden while the kit runs (it marks <html> before the first paint), since the card opens
+     them in a window then. The copy in the window keeps these same rules. */
+  :root[data-light] .cm-next {
+    display: none;
+  }
+  .cm-next {
+    max-width: 44rem;
+    margin: 2rem 0 0;
+    scroll-margin-top: 6rem;
+  }
+  [data-cm-next-words] p {
+    margin: 0 0 0.9rem;
+  }
+  [data-cm-next-words] h3 {
+    margin: 1.2rem 0 0.25rem;
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+  .cm-shapes {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cm-shapes li {
+    padding: 0.8rem 1rem;
+    border-left: 3px solid var(--stone);
+    border-radius: 10px;
+    background: var(--surface-muted);
+  }
+  :global(.cm-next-window .arr-x) {
+    width: 44px;
+    height: 44px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.cm-next-window[open] .arr-lift),
+    :global(.cm-next-window[open]::backdrop) {
+      animation: none;
+    }
   }
   .cm-fine {
     max-width: 48rem;
